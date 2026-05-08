@@ -54,7 +54,10 @@ class GameViewModel(
     }
 
     fun rewardCoins(amount: Int) {
-        if (amount <= 0) return
+        if (amount <= 0) {
+            state = state.copy(feedback = "Invalid reward amount.")
+            return
+        }
         state = state.copy(
             coins = state.coins + amount,
             feedback = "You earned $amount bonus coins from an ad!"

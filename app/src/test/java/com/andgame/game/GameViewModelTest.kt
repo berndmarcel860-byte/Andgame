@@ -21,6 +21,7 @@ class GameViewModelTest {
         assertEquals(40, viewModel.state.coins)
         assertEquals(1, viewModel.state.solvedLevels)
         assertEquals(1, viewModel.state.levelIndex)
+        assertTrue(viewModel.state.feedback.contains("Great!"))
     }
 
     @Test
@@ -45,5 +46,15 @@ class GameViewModelTest {
 
         assertEquals(50, viewModel.state.coins)
         assertTrue(viewModel.state.feedback.contains("20"))
+    }
+
+    @Test
+    fun rewardCoins_withNonPositiveAmount_doesNotAddCoins() {
+        val viewModel = GameViewModel(levels = listOf(PuzzleLevel(1, "L1", "A", "CAT", rewardCoins = 5)))
+
+        viewModel.rewardCoins(0)
+
+        assertEquals(30, viewModel.state.coins)
+        assertEquals("Invalid reward amount.", viewModel.state.feedback)
     }
 }
