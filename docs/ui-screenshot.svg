@@ -1,0 +1,29 @@
+<svg width="390" height="844" viewBox="0 0 390 844" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+  <rect width="390" height="844" fill="url(#bg)"/>
+  <text x="20" y="42" fill="white" font-size="24" font-family="Arial" font-weight="700">Andgame: Family Puzzle</text>
+  <text x="20" y="72" fill="#FACC15" font-size="18" font-family="Arial" font-weight="700">Coins: 42</text>
+  <text x="315" y="72" fill="white" font-size="16" font-family="Arial">Level 3</text>
+  <rect x="18" y="90" width="354" height="140" rx="20" fill="rgba(255,255,255,0.16)"/>
+  <text x="34" y="126" fill="white" font-size="20" font-family="Arial" font-weight="700">Brain Spark</text>
+  <text x="34" y="154" fill="white" font-size="16" font-family="Arial">Clue: Color of clear daytime sky</text>
+  <text x="34" y="184" fill="#86EFAC" font-size="16" font-family="Arial">Hint: BL</text>
+  <rect x="18" y="250" width="354" height="56" rx="12" fill="#E2E8F0"/>
+  <text x="34" y="284" fill="#334155" font-size="18" font-family="Arial">Type your answer</text>
+  <rect x="18" y="324" width="172" height="54" rx="12" fill="#2563EB"/>
+  <rect x="200" y="324" width="172" height="54" rx="12" fill="#1F2937" stroke="#CBD5E1"/>
+  <text x="80" y="357" fill="white" font-size="18" font-family="Arial">Submit</text>
+  <text x="266" y="357" fill="white" font-size="18" font-family="Arial">Hint</text>
+  <rect x="18" y="392" width="172" height="54" rx="12" fill="#1F2937" stroke="#CBD5E1"/>
+  <rect x="200" y="392" width="172" height="54" rx="12" fill="#1F2937" stroke="#CBD5E1"/>
+  <text x="58" y="425" fill="white" font-size="18" font-family="Arial">Watch Ad</text>
+  <text x="246" y="425" fill="white" font-size="18" font-family="Arial">Next Level</text>
+  <rect x="18" y="464" width="354" height="68" rx="12" fill="rgba(0,0,0,0.25)"/>
+  <text x="34" y="504" fill="white" font-size="18" font-family="Arial">Great! +14 coins.</text>
+  <text x="274" y="820" fill="white" font-size="16" font-family="Arial" opacity="0.85">Solved: 2/5</text>
+</svg>
