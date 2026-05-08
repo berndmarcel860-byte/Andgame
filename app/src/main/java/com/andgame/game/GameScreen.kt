@@ -1,17 +1,23 @@
 package com.andgame.game
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -19,11 +25,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -34,139 +41,141 @@ import com.andgame.ui.theme.AndgameTheme
 @Composable
 fun GameScreen(
     state: GameUiState,
-    onAnswerChange: (String) -> Unit,
-    onSubmit: () -> Unit,
-    onUseHint: () -> Unit,
-    onNextLevel: () -> Unit,
-    onWatchAd: () -> Unit
+    onLaneTap: (Int) -> Unit,
+    onUseBoost: () -> Unit,
+    onWatchAd: () -> Unit,
+    onRestart: () -> Unit
 ) {
+    val pulseTransition = rememberInfiniteTransition(label = "pulse")
+    val pulse by pulseTransition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(650),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "lanePulse"
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xFF0F172A), Color(0xFF1E3A8A))
+                    listOf(Color(0xFF020617), Color(0xFF1D4ED8), Color(0xFF06B6D4))
                 )
             )
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Andgame: Family Puzzle",
-            style = MaterialTheme.typography.headlineSmall,
+            text = "Neon Lane Rush",
+            style = MaterialTheme.typography.headlineMedium,
             color = Color.White,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.ExtraBold
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text("Coins: ${state.coins}", color = Color(0xFFFACC15), fontWeight = FontWeight.SemiBold)
-            Text(
-                text = if (state.gameCompleted) "Completed" else "Level ${state.currentLevel?.id ?: state.levels.size}",
-                color = Color.White
-            )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Coins ${state.coins}", color = Color(0xFFFDE047), fontWeight = FontWeight.Bold)
+            Text("Level ${state.level}", color = Color.White, fontWeight = FontWeight.SemiBold)
+        }
+
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Score ${state.score}", color = Color.White)
+            Text("Best ${state.bestScore}", color = Color.White)
+            Text("Combo x${state.combo}", color = Color(0xFF4ADE80), fontWeight = FontWeight.SemiBold)
+            Text("❤ ${state.hearts}", color = Color(0xFFFCA5A5), fontWeight = FontWeight.SemiBold)
         }
 
         Card(
-            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.15f)),
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color.Black.copy(alpha = 0.25f)),
             shape = RoundedCornerShape(20.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = state.currentLevel?.title ?: "All levels solved!",
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = state.currentLevel?.clue ?: "You can replay and improve your coin score.",
-                    color = Color.White.copy(alpha = 0.9f)
-                )
-                if (state.hintText.isNotEmpty()) {
-                    Text("Hint: ${state.hintText}", color = Color(0xFF86EFAC))
+                Text("Tap the glowing lane", color = Color.White, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    laneLabels.forEachIndexed { lane, label ->
+                        val highlighted = lane == state.targetLane
+                        Button(
+                            onClick = { onLaneTap(lane) },
+                            enabled = !state.gameOver,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(86.dp)
+                                .alpha(if (highlighted) pulse else 0.86f)
+                                .border(
+                                    width = if (highlighted) 2.dp else 0.dp,
+                                    color = if (highlighted) Color(0xFF67E8F9) else Color.Transparent,
+                                    shape = RoundedCornerShape(16.dp)
+                                ),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(label)
+                        }
+                    }
                 }
             }
         }
 
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = state.answerInput,
-            onValueChange = onAnswerChange,
-            label = { Text("Type your answer") },
-            enabled = !state.gameCompleted,
-            singleLine = true
-        )
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Button(onClick = onSubmit, enabled = !state.gameCompleted, modifier = Modifier.weight(1f)) {
-                Text("Submit")
+            OutlinedButton(onClick = onUseBoost, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Default.Bolt, contentDescription = null)
+                Text(" Revive Boost")
             }
-            OutlinedButton(onClick = onUseHint, enabled = !state.gameCompleted, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Default.Lightbulb, contentDescription = null)
-                Spacer(Modifier.width(4.dp))
-                Text(" Hint")
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
             OutlinedButton(onClick = onWatchAd, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Default.PlayCircle, contentDescription = null)
                 Text(" Watch Ad")
             }
-            OutlinedButton(
-                onClick = onNextLevel,
-                enabled = !state.gameCompleted,
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Next Level")
+        }
+
+        if (state.gameOver) {
+            Button(onClick = onRestart, modifier = Modifier.fillMaxWidth()) {
+                Text("Play Again")
             }
         }
 
         Card(
-            colors = CardDefaults.cardColors(containerColor = Color.Black.copy(alpha = 0.2f)),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color.Black.copy(alpha = 0.22f))
         ) {
             Text(
                 text = state.feedback,
                 modifier = Modifier.padding(12.dp),
-                color = Color.White.copy(alpha = 0.95f)
+                color = Color.White
             )
         }
 
         Spacer(modifier = Modifier.weight(1f))
-
         Text(
-            text = "Solved: ${state.solvedLevels}/${state.levels.size}",
-            color = Color.White.copy(alpha = 0.8f),
+            text = "Hypercasual one-tap challenge • Fast runs • Endless replay",
+            color = Color.White.copy(alpha = 0.82f),
             modifier = Modifier.align(Alignment.End)
         )
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Preview(showBackground = true, backgroundColor = 0xFF020617)
 @Composable
-private fun GameScreenPreview() {
+private fun HypercasualPreview() {
     AndgameTheme {
         GameScreen(
-            state = GameUiState(levels = defaultLevels),
-            onAnswerChange = {},
-            onSubmit = {},
-            onUseHint = {},
-            onNextLevel = {},
-            onWatchAd = {}
+            state = GameUiState(targetLane = 2, combo = 4, score = 15, level = 2),
+            onLaneTap = {},
+            onUseBoost = {},
+            onWatchAd = {},
+            onRestart = {}
         )
     }
 }

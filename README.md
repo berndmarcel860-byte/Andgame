@@ -1,20 +1,25 @@
 # Andgame
 
-Andgame is a polished Android word-puzzle game concept designed for broad all-age appeal.
+Andgame is now a **graphic hypercasual Android game** built with Jetpack Compose.
+
+## Game Concept: Neon Lane Rush
+A fast one-tap reflex game where players must tap the glowing lane before missing too many times.
 
 ## Features
-- 5-level progression with increasing difficulty
-- Coin economy for rewards and hint spending
-- Hint system that reveals letters in exchange for coins
+- Hypercasual lane-tap gameplay with instant feedback
+- Neon-styled UI and animated target pulse for stronger visuals
+- Progressive level scaling based on score
+- Coin rewards tied to performance and combo streaks
+- Revive boost mechanic (spend coins to restore hearts)
 - Rewarded ad flow for bonus coins (Google Mobile Ads test IDs included)
-- Modern Jetpack Compose UI with production-ready structure
+- Endless replay loop with best-score tracking
 
 ## UI Preview
-![Andgame UI Preview](docs/ui-screenshot.svg)
+![Andgame Hypercasual UI](docs/ui-screenshot.svg)
 
 ## Build
 ```bash
-./gradlew test
+./gradlew testDebugUnitTest
 ```
 
-To publish on Google Play, replace the AdMob IDs in `app/src/main/res/values/strings.xml` with your own production IDs and complete signing/release setup.
+To publish on Google Play, replace AdMob IDs in `app/src/main/res/values/strings.xml` and complete your app signing + release pipeline.

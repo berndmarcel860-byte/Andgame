@@ -4,52 +4,65 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import kotlin.random.Random
+import kotlin.math.min
 
 class GameViewModel(
-    private val levels: List<PuzzleLevel> = defaultLevels
+    private val laneGenerator: () -> Int = { Random.nextInt(0, 3) }
 ) : ViewModel() {
 
-    var state by mutableStateOf(GameUiState(levels = levels))
+    var state by mutableStateOf(GameUiState(targetLane = laneGenerator().normalizeLane()))
         private set
 
-    fun updateAnswer(value: String) {
-        state = state.copy(answerInput = value)
-    }
-
-    fun submit() {
-        val level = state.currentLevel ?: return
-        val submittedAnswer = state.answerInput.trim().uppercase()
-        if (submittedAnswer == level.answer) {
-            val updatedSolved = state.solvedLevels + 1
-            val nextLevel = state.levelIndex + 1
-            state = state.copy(
-                coins = state.coins + level.rewardCoins,
-                solvedLevels = updatedSolved,
-                feedback = "Great! +${level.rewardCoins} coins.",
-                answerInput = "",
-                hintText = "",
-                levelIndex = nextLevel.coerceAtMost(levels.lastIndex),
-                gameCompleted = updatedSolved >= levels.size
-            )
-        } else {
-            state = state.copy(feedback = "Not quite. Try again or use a hint.")
-        }
-    }
-
-    fun useHint() {
-        val level = state.currentLevel ?: return
-        if (state.coins < level.hintCost) {
-            state = state.copy(feedback = "Not enough coins for a hint. Watch an ad for coins.")
+    fun chooseLane(lane: Int) {
+        if (state.gameOver) {
+            state = state.copy(feedback = "Run ended. Tap Play Again!")
             return
         }
 
-        val revealLength = (state.hintText.length + 1).coerceAtMost(level.answer.length)
-        val revealed = level.answer.take(revealLength)
+        val normalizedLane = lane.normalizeLane()
+        if (normalizedLane == state.targetLane) {
+            val newScore = state.score + 1
+            val newCombo = state.combo + 1
+            val bonusCoins = 2 + (newCombo / 3)
+            val newBestScore = maxOf(state.bestScore, newScore)
+            state = state.copy(
+                score = newScore,
+                combo = newCombo,
+                coins = state.coins + bonusCoins,
+                bestScore = newBestScore,
+                level = 1 + (newScore / 8),
+                targetLane = laneGenerator().normalizeLane(),
+                feedback = "Perfect dash! +$bonusCoins coins"
+            )
+        } else {
+            val remainingHearts = state.hearts - 1
+            val gameOver = remainingHearts <= 0
+            state = state.copy(
+                hearts = remainingHearts.coerceAtLeast(0),
+                combo = 0,
+                targetLane = if (gameOver) state.targetLane else laneGenerator().normalizeLane(),
+                gameOver = gameOver,
+                bestScore = maxOf(state.bestScore, state.score),
+                feedback = if (gameOver) {
+                    "Crash! Run over at ${state.score}."
+                } else {
+                    "Missed lane! ${remainingHearts.coerceAtLeast(0)} hearts left"
+                }
+            )
+        }
+    }
 
+    fun useReviveBoost() {
+        val cost = 12
+        if (state.coins < cost) {
+            state = state.copy(feedback = "Need $cost coins for revive boost")
+            return
+        }
         state = state.copy(
-            coins = state.coins - level.hintCost,
-            hintText = revealed,
-            feedback = "Hint unlocked for ${level.hintCost} coins."
+            coins = state.coins - cost,
+            hearts = min(3, state.hearts + 1),
+            feedback = "Revive boost active! +1 heart"
         )
     }
 
@@ -60,21 +73,25 @@ class GameViewModel(
         }
         state = state.copy(
             coins = state.coins + amount,
-            feedback = "You earned $amount bonus coins from an ad!"
+            feedback = "Ad reward collected: +$amount coins"
         )
     }
 
-    fun nextLevel() {
-        if (state.levelIndex >= levels.lastIndex) {
-            state = state.copy(gameCompleted = true)
-            return
-        }
-
+    fun restartRun() {
         state = state.copy(
-            levelIndex = state.levelIndex + 1,
-            answerInput = "",
-            hintText = "",
-            feedback = "Level up!"
+            level = 1,
+            score = 0,
+            combo = 0,
+            hearts = 3,
+            gameOver = false,
+            targetLane = laneGenerator().normalizeLane(),
+            feedback = "New run! Tap the glowing lane."
         )
+    }
+
+    private fun Int.normalizeLane(): Int = when {
+        this < 0 -> 0
+        this > 2 -> 2
+        else -> this
     }
 }

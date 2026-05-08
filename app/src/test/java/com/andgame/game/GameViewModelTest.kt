@@ -1,60 +1,82 @@
 package com.andgame.game
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GameViewModelTest {
 
     @Test
-    fun submitCorrectAnswer_rewardsCoinsAndAdvancesLevel() {
-        val viewModel = GameViewModel(
-            levels = listOf(
-                PuzzleLevel(1, "L1", "A", "CAT", rewardCoins = 10),
-                PuzzleLevel(2, "L2", "B", "DOG", rewardCoins = 12)
-            )
-        )
+    fun chooseLane_correctTapIncreasesScoreAndCoins() {
+        val lanes = ArrayDeque(listOf(2, 1, 0))
+        val viewModel = GameViewModel { lanes.removeFirst() }
 
-        viewModel.updateAnswer("cat")
-        viewModel.submit()
+        val target = viewModel.state.targetLane
+        viewModel.chooseLane(target)
 
-        assertEquals(40, viewModel.state.coins)
-        assertEquals(1, viewModel.state.solvedLevels)
-        assertEquals(1, viewModel.state.levelIndex)
-        assertTrue(viewModel.state.feedback.contains("Great!"))
+        assertEquals(1, viewModel.state.score)
+        assertEquals(42, viewModel.state.coins)
+        assertEquals(1, viewModel.state.combo)
+        assertEquals(3, viewModel.state.hearts)
     }
 
     @Test
-    fun useHint_spendsCoinsAndRevealsLetter() {
-        val viewModel = GameViewModel(
-            levels = listOf(
-                PuzzleLevel(1, "L1", "A", "CODE", rewardCoins = 8, hintCost = 5)
-            )
-        )
+    fun chooseLane_wrongTapReducesHeartsAndCanGameOver() {
+        val lanes = ArrayDeque(listOf(1, 1, 1, 1, 1))
+        val viewModel = GameViewModel { lanes.removeFirst() }
 
-        viewModel.useHint()
+        val wrongLane = if (viewModel.state.targetLane == 0) 1 else 0
+        viewModel.chooseLane(wrongLane)
+        assertEquals(2, viewModel.state.hearts)
+        assertFalse(viewModel.state.gameOver)
 
-        assertEquals(25, viewModel.state.coins)
-        assertEquals("C", viewModel.state.hintText)
+        viewModel.chooseLane(wrongLane)
+        viewModel.chooseLane(wrongLane)
+        assertTrue(viewModel.state.gameOver)
+        assertEquals(0, viewModel.state.hearts)
     }
 
     @Test
-    fun rewardCoins_addsCoins() {
-        val viewModel = GameViewModel(levels = listOf(PuzzleLevel(1, "L1", "A", "CAT", rewardCoins = 5)))
+    fun useReviveBoost_spendsCoinsAndAddsHeart() {
+        val lanes = ArrayDeque(listOf(0, 1, 2, 0, 1))
+        val viewModel = GameViewModel { lanes.removeFirst() }
 
-        viewModel.rewardCoins(20)
+        val wrongLane = if (viewModel.state.targetLane == 0) 1 else 0
+        viewModel.chooseLane(wrongLane)
 
-        assertEquals(50, viewModel.state.coins)
-        assertTrue(viewModel.state.feedback.contains("20"))
+        viewModel.useReviveBoost()
+
+        assertEquals(28, viewModel.state.coins)
+        assertEquals(3, viewModel.state.hearts)
+        assertTrue(viewModel.state.feedback.contains("Revive"))
+    }
+
+    @Test
+    fun restartRun_resetsRunButKeepsEconomyAndBest() {
+        val lanes = ArrayDeque(listOf(1, 2, 0, 1, 2, 0))
+        val viewModel = GameViewModel { lanes.removeFirst() }
+
+        val target = viewModel.state.targetLane
+        viewModel.chooseLane(target)
+        val coinsAfterScore = viewModel.state.coins
+
+        viewModel.restartRun()
+
+        assertEquals(0, viewModel.state.score)
+        assertEquals(3, viewModel.state.hearts)
+        assertFalse(viewModel.state.gameOver)
+        assertEquals(1, viewModel.state.bestScore)
+        assertEquals(coinsAfterScore, viewModel.state.coins)
     }
 
     @Test
     fun rewardCoins_withNonPositiveAmount_doesNotAddCoins() {
-        val viewModel = GameViewModel(levels = listOf(PuzzleLevel(1, "L1", "A", "CAT", rewardCoins = 5)))
+        val viewModel = GameViewModel { 1 }
 
         viewModel.rewardCoins(0)
 
-        assertEquals(30, viewModel.state.coins)
+        assertEquals(40, viewModel.state.coins)
         assertEquals("Invalid reward amount.", viewModel.state.feedback)
     }
 }

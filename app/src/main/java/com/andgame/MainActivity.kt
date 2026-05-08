@@ -27,17 +27,16 @@ class MainActivity : ComponentActivity() {
             AndgameTheme {
                 GameScreen(
                     state = viewModel.state,
-                    onAnswerChange = viewModel::updateAnswer,
-                    onSubmit = viewModel::submit,
-                    onUseHint = viewModel::useHint,
-                    onNextLevel = viewModel::nextLevel,
+                    onLaneTap = viewModel::chooseLane,
+                    onUseBoost = viewModel::useReviveBoost,
                     onWatchAd = {
                         rewardedAdManager.showRewardedAd(
                             activity = this,
-                            onReward = { viewModel.rewardCoins(20) },
-                            onFallback = { viewModel.rewardCoins(8) }
+                            onReward = { viewModel.rewardCoins(25) },
+                            onFallback = { viewModel.rewardCoins(10) }
                         )
-                    }
+                    },
+                    onRestart = viewModel::restartRun
                 )
             }
         }
