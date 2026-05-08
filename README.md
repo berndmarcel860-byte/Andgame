@@ -1,6 +1,6 @@
 # Andgame
 
-Andgame is now a **graphic hypercasual Android game** built with Jetpack Compose.
+Andgame is now a **graphics-forward hypercasual Android game** built with Jetpack Compose.
 
 ## Game Concept: Neon Lane Rush
 A fast one-tap reflex game where players must tap the glowing lane before missing too many times.
